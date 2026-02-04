@@ -1830,7 +1830,7 @@
                 </div>
                 <div class="contact-form fade-in">
                     <h3 data-translate="contact-form-title">Send Message</h3>
-                    <form id="contactForm">
+                    <form id="contactForm" data-endpoint="">
                         <div class="form-group">
                             <label for="name" data-translate="form-name">Name</label>
                             <input type="text" id="name" name="name" required>
@@ -2203,13 +2203,51 @@
         // Contact Form
         function initContactForm() {
             const form = document.getElementById('contactForm');
-            if (form) {
-                form.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    alert(translations[currentLang]['form-submit'] + ' - ' + (translations[currentLang]['form-name'] || 'Message sent!'));
-                    form.reset();
-                });
-            }
+            if (!form) return;
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const name = form.querySelector('#name').value.trim();
+                const email = form.querySelector('#email').value.trim();
+                const message = form.querySelector('#message').value.trim();
+
+                if (!name || !email || !message) {
+                    alert('Please fill all required fields');
+                    return;
+                }
+
+                const endpoint = form.getAttribute('data-endpoint') || '';
+
+                if (endpoint) {
+                    try {
+                        const fd = new FormData();
+                        fd.append('name', name);
+                        fd.append('email', email);
+                        fd.append('message', message);
+
+                        const resp = await fetch(endpoint, {
+                            method: 'POST',
+                            body: fd,
+                            headers: { 'Accept': 'application/json' }
+                        });
+
+                        if (resp.ok) {
+                            alert(translations[currentLang]['form-submit'] + ' - ' + 'OK');
+                            form.reset();
+                        } else {
+                            const text = await resp.text();
+                            alert('Error sending form: ' + resp.status + ' ' + text);
+                        }
+                    } catch (err) {
+                        alert('Error sending form: ' + err.message);
+                    }
+                } else {
+                    const subject = encodeURIComponent('Message from website: ' + name);
+                    const body = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\n' + message);
+                    window.location.href = `mailto:nilif@rambler.ru?subject=${subject}&body=${body}`;
+                }
+            });
         }
 
         // Owl Mascot Interactions
