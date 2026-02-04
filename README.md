@@ -46,5 +46,4 @@ Simply open `index.html` in any modern web browser. No build process or dependen
 
 ## License
 
-© 2024 Senior System Administrator. All rights reserved.
-
+© 2024 Filin. All rights reserved.
